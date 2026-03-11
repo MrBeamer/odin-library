@@ -14,13 +14,27 @@ body {
   position: relative;
 }
 
+nav {
+  padding-top: 40px;
+  margin-bottom: 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  p {
+    margin-bottom: 20px;
+    color: white;
+  }
+}
+
 .create-book-trigger {
-  padding: 20px;
+  padding: 15px 40px;
+  border-radius: 8px;
 }
 
 dialog[open] {
   width: 500px;
-  height: 420px;
+  height: 520px;
   padding: 25px;
   position: absolute;
   top: 50%;
@@ -37,14 +51,27 @@ dialog::backdrop {
 form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 15px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 20px;
 }
 
 input {
-  background-color: #2e354b;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-  padding: 5px;
+  background-color: #2a3347;
+  border: 1.5px solid rgba(28, 24, 18, 0.2);
+  padding: 10px 15px;
+  color: white;
+  border-radius: 2px;
+}
+
+input:focus {
+  border-color: #02b5b4;
+  outline: #02b5b4;
 }
 
 label,
@@ -52,21 +79,50 @@ legend {
   color: #8d99b7;
 }
 
+.form-button-group {
+  display: flex;
+  gap: 10px;
+}
+
 .form-close-button {
-  padding: 10px;
-  margin-bottom: 20px;
+  display: inline-block;
+  color: #8a9ab8;
+  background-color: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  padding: 10px 40px;
+  width: 29%;
 }
 
 .form-submit-button {
+  display: inline-block;
   background-color: #02b5b4;
-  color: #1c2534;
+  color: #1a2130;
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  padding: 10px 60px;
+  width: 70%;
+}
+
+.checkbox-option {
+  display: flex;
+  align-items: center;
+  border-radius: 2px;
+  cursor: pointer;
+  padding: 10px;
+  background-color: #2a3347;
+  border: 1.5px solid rgba(232, 229, 224, 0.2);
+
+  label {
+    margin-left: 10px;
+  }
 }
 
 .center {
-  min-height: 100dvh;
+  /* min-height: 100dvh; */
   display: flex;
-  justify-content: center; /* Centers horizontally */
-  align-items: center; /* Centers vertically */
+  justify-content: center;
+  /* align-items: center; */
 }
 
 .card-container {
@@ -75,7 +131,8 @@ legend {
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
-  max-width: 800px;
+
+  width: 800px;
 }
 
 .card {
@@ -90,6 +147,7 @@ legend {
 .card-img-container {
   max-width: 25%;
   max-height: 100%;
+  background-color: #2f384b;
 }
 
 .card-content-container {
@@ -123,9 +181,16 @@ img {
   height: 100%;
 }
 
+.status-read {
+  background-color: #213442;
+}
+
+.status-unread {
+  background-color: #2a3041;
+}
+
 .toggle {
   width: 20%;
-  background-color: #213442;
   box-shadow: none;
   border: none;
 
@@ -139,4 +204,11 @@ img {
     color: #8c9bb9;
     font-size: 11px;
   }
+}
+
+.delete-button {
+  background-color: #2c354a;
+  padding: 5px 15px;
+  color: #8c9bb9;
+  font-size: 11px;
 }

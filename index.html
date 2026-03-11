@@ -9,6 +9,7 @@
   </head>
   <body>
     <nav>
+      <p>Click on the button below to create a new book</p>
       <button
         command="show-modal"
         commandfor="open-form"
@@ -18,38 +19,66 @@
       </button>
       <dialog id="open-form">
         <form action="get" method="get">
-          <label for="title">Title</label>
-          <input type="text" name="title" id="title" required minlength="1" />
-          <label for="author">Author</label>
-          <input type="text" name="author" id="author" required minlength="1" />
-          <label for="numberOfPages">Number of Pages</label>
-          <input
-            type="number"
-            name="numberOfPages"
-            id="numberOfPages"
-            required
-            min="1"
-            max="100100"
-          />
-          <fieldset>
-            <legend for="title">Read Status</legend>
+          <div class="form-group">
+            <label for="title">Title</label>
+            <input
+              type="text"
+              name="title"
+              id="title"
+              required
+              minlength="1"
+              placeholder="e.g The Road"
+            />
+          </div>
+          <div class="form-group">
+            <label for="author">Author</label>
+            <input
+              type="text"
+              name="author"
+              id="author"
+              required
+              minlength="1"
+              placeholder="e.g Cormac McCarthy"
+            />
+          </div>
+          <div class="form-group">
+            <label for="numberOfPages">Number of Pages</label>
+            <input
+              type="number"
+              name="numberOfPages"
+              id="numberOfPages"
+              required
+              min="1"
+              max="100100"
+              placeholder="e.g 287"
+            />
+          </div>
+          <div class="form-group">
+            <label for="title">Read Status</label>
             <div class="checkbox-option">
-              <label for="hasRead">I have already read this book</label>
               <input type="checkbox" name="hasRead" id="hasRead" value="true" />
+              <label for="hasRead">I have already read this book</label>
             </div>
-          </fieldset>
-          <button formmethod="dialog" class="form-submit-button" type="submit">
-            Add to Library
-          </button>
+          </div>
+          <div class="form-button-group">
+            <button
+              formmethod="dialog"
+              class="form-submit-button"
+              type="submit"
+            >
+              Add to Library
+            </button>
+            <button
+              type="button"
+              formmethod="dialog"
+              class="form-close-button"
+              commandfor="open-form"
+              command="close"
+            >
+              Cancel
+            </button>
+          </div>
         </form>
-        <button
-          formmethod="dialog"
-          class="form-close-button"
-          commandfor="open-form"
-          command="close"
-        >
-          close
-        </button>
       </dialog>
     </nav>
     <div class="center">
