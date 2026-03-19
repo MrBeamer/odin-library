@@ -1,98 +1,47 @@
-const form = document.querySelector("form");
-const cardContainer = document.querySelector(".card-container");
-const dialog = document.querySelector("dialog");
-const deleteButton = document.querySelector(".delete-button");
-
-//checks if its the initial iteration
-let isInitialized = false;
-
-//Get form data and return it
-const getFormData = (event) => {
-  event.preventDefault();
-  const formData = new FormData(event.target);
-  const data = Object.fromEntries(formData.entries());
-  //Turn hasRead value into boolean
-  const hasReadBoolean = data.hasRead === "true";
-  addBookToLibrary(data.title, data.author, data.numberOfPages, hasReadBoolean);
-  //Resets the form
-  event.target.reset();
-  //  Closes dialog after form submission
-  dialog.close();
-};
-
-form.addEventListener("submit", getFormData);
-
-//Manage Book entries with Array and Object
-let myLibrary = [];
-
-function Book(title, author, numberOfPages, hasRead) {
-  // Safeguard if instances is created without new operator
-  if (!new.target) {
-    throw new error("You must use the 'new' operator to call the constructor");
+class LibraryModel {
+  constructor() {
+    this._library = [];
   }
-  this.title = title;
-  this.author = author;
-  this.numberOfPages = numberOfPages;
-  this.id = crypto.randomUUID();
-  this.hasRead = hasRead;
-}
 
-//This creates only one function that can be used by every created instance - through prototypical inheritance (better then giving every instance a cloned version performance)
-Book.prototype.updateReadStatus = function () {
-  this.hasRead = !this.hasRead;
-};
+  addBook(book) {
+    this._library.push(book);
+  }
 
-function toggleReadStatus(event) {
-  // Update data
-  const bookCard = event.target.closest(".card");
-  const bookCardId = bookCard.dataset.id;
-  const bookToToggle = myLibrary.find((book) => book.id === bookCardId);
-  bookToToggle.updateReadStatus();
+  deleteBook(bookId) {
+    this._library = this._library.filter((book) => book._id !== bookId);
+  }
 
-  // Update UI
-  if (event.target.closest(".toggle")) {
-    const toggleButton = event.target.closest(".toggle");
-    const statusLabel = bookToToggle.hasRead ? "READ" : "UNREAD";
-    bookCard.querySelector(".read-status").textContent = statusLabel;
-    if (bookToToggle.hasRead) {
-      bookCard.querySelector(".read-status").textContent = "READ";
-      toggleButton.classList.add("status-read");
-      toggleButton.classList.remove("status-unread");
-    } else {
-      bookCard.querySelector(".read-status").textContent = "UNREAD";
-      toggleButton.classList.add("status-unread");
-      toggleButton.classList.remove("status-read");
-    }
+  toggleReadStatus(bookId) {
+    // Update data
+    const bookToToggle = this._library.find((book) => book._id === bookId);
+    bookToToggle.toggleRead();
+    return bookToToggle.hasRead;
   }
 }
-
-cardContainer.addEventListener("click", toggleReadStatus);
-
-// Create a new book instance add it to book list
-function addBookToLibrary(title, author, numberOfPages, hasRead) {
-  // take params, create a book then store it in the array
-  let book = new Book(title, author, numberOfPages, hasRead);
-  myLibrary.push(book);
-  //if not initialize iteration is not through skip this
-  if (isInitialized === true) displayBook(book);
+//////////////////////////////////////////////////////////////////////////////
+class Book {
+  constructor(title, author, numberOfPages, hasRead) {
+    this._title = title;
+    this._author = author;
+    this._numberOfPages = numberOfPages;
+    this._hasRead = hasRead;
+    this._id = crypto.randomUUID();
+  }
+  toggleRead() {
+    this._hasRead = !this._hasRead;
+  }
 }
-
-// Delete a book from the book list
-function deleteBookFromLibrary(event) {
-  if (event.target.closest(".delete-button")) {
-    //UI update
-    const bookCard = event.target.closest(".card");
-    if (bookCard) bookCard.remove();
-    //Data entry update
-    const bookId = event.target.dataset.id;
-    myLibrary = myLibrary.filter((book) => book.id !== bookId);
-  } else return;
-}
-cardContainer.addEventListener("click", deleteBookFromLibrary);
-
-//Display created book on website
-function displayBook(data) {
-  const cardHTML = `   <div class="card" data-id="${data.id}">
+//////////////////////////////////////////////////////////////////////////////
+class LibraryView {
+  constructor() {
+    this._form = document.querySelector("form");
+    this._cardContainer = document.querySelector(".card-container");
+    this._dialog = document.querySelector("dialog");
+    this._deleteButton = document.querySelector(".delete-button");
+  }
+  //Display created book on website
+  displayBook(data) {
+    const cardHTML = `   <div class="card" data-id="${data._id}">
           <div class="card-img-container">
             <img
               src="./images/book-cover.svg"
@@ -100,31 +49,111 @@ function displayBook(data) {
             />
           </div>
           <div class="card-content-container">
-            <h2 class="title">${data.title}</h2>
-            <p class="author">${data.author}</p>
-            <p class="pages">${data.numberOfPages} pages</p>
-            <button class="delete-button" data-id="${data.id}">Delete</button>
+            <h2 class="title">${data._title}</h2>
+            <p class="author">${data._author}</p>
+            <p class="pages">${data._numberOfPages} pages</p>
+            <button class="delete-button" data-id="${data._id}">Delete</button>
           </div>
-          <button class="toggle ${data.hasRead ? "status-read" : "status-unread"}">
-            <p class="read-status">${data.hasRead ? "READ" : "UNREAD"}</p>
+          <button class="toggle ${data._hasRead ? "status-read" : "status-unread"}">
+            <p class="read-status">${data._hasRead ? "READ" : "UNREAD"}</p>
             <span class="toggle-text">click to toggle</span>
           </button>
         </div>`;
 
-  cardContainer.insertAdjacentHTML("beforeend", cardHTML);
-}
+    this._cardContainer.insertAdjacentHTML("beforeend", cardHTML);
+  }
 
-//Initializes the 3 starting books in the list
-function initializeBookList() {
-  addBookToLibrary(
-    "Harry Potter and the Philosopher's Stone",
-    "J.K. Rowling",
-    223,
-    false,
-  );
-  addBookToLibrary("The Shining", "Stephen King", 447, true);
-  addBookToLibrary("The Last Wish", "Andrzej Sapkowski", 288, true);
-  myLibrary.forEach((item) => displayBook(item));
-  isInitialized = true;
+  deleteBookUI(cardElement) {
+    if (cardElement) cardElement.remove();
+  }
+
+  updateReadStateUI(btnToggle) {
+    if (!btnToggle.classList.contains("status-read")) {
+      btnToggle.querySelector(".read-status").textContent = "READ";
+      btnToggle.classList.add("status-read");
+      btnToggle.classList.remove("status-unread");
+    } else {
+      btnToggle.querySelector(".read-status").textContent = "UNREAD";
+      btnToggle.classList.add("status-unread");
+      btnToggle.classList.remove("status-read");
+    }
+  }
 }
-initializeBookList();
+//////////////////////////////////////////////////////////////////////////////
+class LibraryController {
+  constructor() {
+    this._isInitialized = false;
+    this._view = new LibraryView();
+    this._view._form.addEventListener("submit", (e) => this.getFormData(e));
+    this._model = new LibraryModel();
+    this._view._cardContainer.addEventListener("click", (e) =>
+      this.clearData(e),
+    );
+    this._view._cardContainer.addEventListener("click", (e) =>
+      this.updateState(e),
+    );
+  }
+
+  clearData(event) {
+    if (event.target.closest(".delete-button")) {
+      // Update UI
+      const cardElement = event.target.closest(".card");
+      this._view.deleteBookUI(cardElement);
+      //Update data
+      const bookId = event.target.dataset.id;
+      this._model.deleteBook(bookId);
+    }
+  }
+
+  updateState(event) {
+    if (event.target.closest(".toggle")) {
+      const btnToggle = event.target.closest(".toggle");
+      const bookCard = event.target.closest(".card");
+      const bookId = bookCard.dataset.id;
+      // Update UI
+      this._view.updateReadStateUI(btnToggle);
+      // Update Data
+      this._model.toggleReadStatus(bookId);
+    }
+  }
+
+  //Get form data and return it
+  getFormData(event) {
+    event.preventDefault();
+    const formData = new FormData(event.target);
+    const data = Object.fromEntries(formData.entries());
+    //Turn hasRead value into boolean
+    const hasReadBoolean = data.hasRead === "true";
+    // Creates a new book instance
+    const book = new Book(
+      data.title,
+      data.author,
+      data.numberOfPages,
+      hasReadBoolean,
+    );
+    this._model.addBook(book);
+    this._view.displayBook(book);
+    //Resets the form
+    event.target.reset();
+  }
+
+  //Initializes the 3 starting books in the list
+  init() {
+    const book1 = new Book(
+      "Harry Potter and the Philosopher's Stone",
+      "J.K. Rowling",
+      223,
+      false,
+    );
+    const book2 = new Book("The Shining", "Stephen King", 447, true);
+    const book3 = new Book("The Last Wish", "Andrzej Sapkowski", 288, true);
+    this._model.addBook(book1);
+    this._model.addBook(book2);
+    this._model.addBook(book3);
+    this._view.displayBook(book1);
+    this._view.displayBook(book2);
+    this._view.displayBook(book3);
+  }
+}
+const app = new LibraryController();
+app.init();
